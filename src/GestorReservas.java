@@ -4,9 +4,7 @@ import java.util.Locale;
 // Si no es valida, retornar "Reserva invalida: " + reserva.getCodigo().
 // Si es valida, retornar notificacion.enviar(codigo + " - " + huesped + " ($" + total con 2 decimales + ")").
 public class GestorReservas {
-    @SuppressWarnings("unused")
     private final ValidadorReserva validador;
-    @SuppressWarnings("unused")
     private final ServicioNotificacion notificacion;
 
     public GestorReservas(ValidadorReserva validador, ServicioNotificacion notificacion) {
@@ -15,7 +13,19 @@ public class GestorReservas {
     }
 
     public String procesar(Reserva reserva) {
-        String codigo = (reserva != null) ? reserva.getCodigo() : "SIN_CODIGO";
-        return "PENDIENTE_GESTOR | " + codigo;
+        if (reserva == null) {
+            return "Reserva invalida: SIN_CODIGO";
+        }
+        if (!validador.esValida(reserva)) {
+            return "Reserva invalida: " + reserva.getCodigo();
+        }
+        String detalle = String.format(
+                Locale.US,
+                "%s - %s ($%.2f)",
+                reserva.getCodigo(),
+                reserva.getHuesped(),
+                reserva.calcularTotal()
+        );
+        return notificacion.enviar(detalle);
     }
 }
